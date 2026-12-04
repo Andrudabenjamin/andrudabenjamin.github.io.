@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>5 jars calculator</title>
+<meta name="theme-color" content="#F2F4F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1713" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="5 jars">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:wght@400;500;600&family=Hanken+Grotesk:wght@400;500;600&display=swap">
+<style>
+:root {
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  --paper: #F2F4F0;
+  --ink: #15201C;
+  --muted: #5C6B65;
+  --rule: #CAD3CC;
+  --focus: #1F4E4A;
+  --k1: #1F4E4A;
+  --k2: #D9A441;
+  --k3: #8DB49B;
+  --k4: #7A5C8E;
+  --k5: #D9758C;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0F1713;
+    --ink: #E8EEE9;
+    --muted: #9AA9A1;
+    --rule: #2B3A34;
+    --focus: #7CC4B8;
+    --k1: #5FB3A8;
+    --k2: #E6B95E;
+    --k3: #9CC9AE;
+    --k4: #A987BE;
+    --k5: #E88FA4;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0F1713;
+  --ink: #E8EEE9;
+  --muted: #9AA9A1;
+  --rule: #2B3A34;
+  --focus: #7CC4B8;
+  --k1: #5FB3A8;
+  --k2: #E6B95E;
+  --k3: #9CC9AE;
+  --k4: #A987BE;
+  --k5: #E88FA4;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: inherit; }
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1rem/1.5 "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+main { max-width: 36rem; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; }
+h1, .amount, .amt {
+  font-family: Newsreader, Georgia, "Times New Roman", serif;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+h1 {
+  margin: 0 0 .75rem;
+  font-weight: 500;
+  font-size: clamp(2.125rem, 8vw, 2.75rem);
+  line-height: 1.05;
+  letter-spacing: -.015em;
+}
+.lede { margin: 0 0 2.25rem; color: var(--muted); max-width: 32ch; }
+.field { display: block; margin-bottom: .25rem; color: var(--muted); font-size: .9375rem; }
+.amount-wrap { border-bottom: 2px solid var(--ink); padding-bottom: .375rem; }
+.amount-wrap:focus-within { outline: 2px solid var(--focus); outline-offset: 6px; }
+.amount {
+  display: block; width: 100%; margin: 0; padding: 0;
+  border: 0; background: transparent; color: var(--ink);
+  font-size: clamp(2.5rem, 12vw, 3.5rem); line-height: 1.1;
+  outline: none; appearance: textfield; -moz-appearance: textfield;
+}
+.amount::placeholder { color: var(--muted); }
+.amount::-webkit-outer-spin-button, .amount::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 2.25rem 0 2rem; }
+.cell {
+  aspect-ratio: 1; border-radius: 3px; background: var(--c); opacity: .25;
+  transition: opacity .35s ease; transition-delay: calc(var(--i) * 40ms);
+}
+.grid.on .cell { opacity: 1; }
+.rows { border-top: 1px solid var(--rule); }
+.row {
+  display: grid; grid-template-columns: 3.25rem .875rem minmax(0, 1fr) auto;
+  column-gap: .75rem; align-items: center;
+  padding: .75rem 0; border-bottom: 1px solid var(--rule);
+}
+.pct { color: var(--muted); font-variant-numeric: tabular-nums; }
+.swatch { width: .875rem; height: .875rem; border-radius: 2px; background: var(--c); }
+.name {
+  width: 100%; min-width: 0; padding: .25rem 0;
+  border: 0; border-bottom: 1px solid transparent; background: transparent;
+  color: var(--ink); font: inherit;
+}
+.name:hover { border-bottom-color: var(--rule); }
+.amt { font-size: 1.25rem; text-align: right; }
+.total { border-bottom: 0; border-top: 2px solid var(--ink); }
+.total .swatch { background: none; }
+.total > :nth-child(3) { font-weight: 600; }
+.reset {
+  margin-top: 1.25rem; padding: .5rem 0; border: 0; background: none; cursor: pointer;
+  color: var(--muted); font: inherit; font-size: .9375rem;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.reset:hover { color: var(--ink); }
+.name:focus-visible, .reset:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+@media (max-width: 30rem) {
+  .row { grid-template-columns: 3rem .75rem minmax(0, 1fr); row-gap: .125rem; }
+  .row > :nth-child(3), .row > :nth-child(4) { grid-column: 3; }
+  .row > :nth-child(4) { text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>5 jars calculator</h1>
+  <p class="lede">Six tenths go to well-being, and one tenth goes to each of tithe, savings, invest and charity. Enter an income to see the split.</p>
+  <label class="field" for="amount">Income</label>
+  <div class="amount-wrap">
+    <input class="amount" id="amount" type="number" inputmode="decimal" min="0" step="any" placeholder="0">
+  </div>
+  <div class="grid" id="grid" aria-hidden="true"></div>
+  <div class="rows" id="rows"></div>
+  <div class="row total">
+    <span class="pct">100%</span>
+    <span class="swatch"></span>
+    <span>Total</span>
+    <span class="amt" id="total">—</span>
+  </div>
+  <button class="reset" id="reset" type="button">Reset names</button>
+</main>
+<script>
+(function () {
+  var DEFAULTS = ["Well-being", "Tithe", "Savings", "Invest", "Charity"];
+  var PCT = ["60%", "10%", "10%", "10%", "10%"];
+  var OWNER = [0, 0, 0, 0, 0, 0, 1, 2, 3, 4]; // which bucket each of the ten tenths belongs to
+  var amountEl = document.getElementById("amount");
+  var gridEl = document.getElementById("grid");
+  var rowsEl = document.getElementById("rows");
+  var totalEl = document.getElementById("total");
+  var resetEl = document.getElementById("reset");
+  var fmt = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
+  var names = [], amts = [];
+
+  function make(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  OWNER.forEach(function (owner, i) {
+    var cell = make("span", "cell");
+    cell.style.setProperty("--c", "var(--k" + (owner + 1) + ")");
+    cell.style.setProperty("--i", String(i));
+    gridEl.appendChild(cell);
+  });
+
+  DEFAULTS.forEach(function (label, i) {
+    var row = make("div", "row");
+    row.style.setProperty("--c", "var(--k" + (i + 1) + ")");
+    var name = make("input", "name");
+    name.type = "text";
+    name.maxLength = 40;
+    name.value = label;
+    name.setAttribute("aria-label", "Bucket " + (i + 1) + " name");
+    var amt = make("span", "amt", "—");
+    row.appendChild(make("span", "pct", PCT[i]));
+    row.appendChild(make("span", "swatch"));
+    row.appendChild(name);
+    row.appendChild(amt);
+    rowsEl.appendChild(row);
+    names.push(name);
+    amts.push(amt);
+  });
+
+  function render() {
+    var raw = parseFloat(amountEl.value);
+    var cents = isFinite(raw) && raw > 0 ? Math.round(raw * 100) : 0;
+    var tenth = Math.floor(cents / 10);
+    // Any leftover cents go to the 60 share so the parts always add up exactly.
+    var shares = [tenth * 6 + (cents - tenth * 10), tenth, tenth, tenth, tenth];
+    for (var i = 0; i < 5; i++) {
+      amts[i].textContent = cents ? fmt.format(shares[i] / 100) : "—";
+    }
+    totalEl.textContent = cents ? fmt.format(cents / 100) : "—";
+    gridEl.classList.toggle("on", cents > 0);
+  }
+
+  amountEl.addEventListener("input", render);
+  resetEl.addEventListener("click", function () {
+    names.forEach(function (input, i) { input.value = DEFAULTS[i]; });
+  });
+  render();
+})();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js"); });
+}
+</script>
+</body>
+</html>
